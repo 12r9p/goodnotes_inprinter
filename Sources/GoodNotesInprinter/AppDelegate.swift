@@ -23,6 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             try? QuickActionInstaller.install()
         }
 
+        // Preview.app などの「共有」メニュー用 Share Extension を登録・有効化
+        registerShareExtension()
+
         // コマンドライン引数で PDF パスが渡された場合に対応
         let pdfArgs = CommandLine.arguments.dropFirst().compactMap { arg -> URL? in
             guard !arg.hasPrefix("-") else { return nil }
@@ -35,7 +38,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        let pdfs = urls.filter { $0.pathExtension.lowercased() == "pdf" }
+        var pdfs: [URL] = []
+        for url in urls {
+            if url.scheme == AppConfig.urlScheme {
+                if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                   let path = components.queryItems?.first(where: { $0.name == "path" })?.value {
+                    let fileURL = URL(fileURLWithPath: path)
+                    if fileURL.pathExtension.lowercased() == "pdf" {
+                        pdfs.append(fileURL)
+                    }
+                }
+            } else if url.isFileURL && url.pathExtension.lowercased() == "pdf" {
+                pdfs.append(url)
+            }
+        }
         if !pdfs.isEmpty {
             openPDFs(pdfs)
         }
@@ -184,6 +200,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func quitAction() {
         NSApp.terminate(nil)
+    }
+
+    private func registerShareExtension() {
+        let appPath = Bundle.main.bundlePath
+        let appexPath = Bundle.main.bundleURL
+            .appendingPathComponent("Contents/PlugIns/GoodNotesInprinterShare.appex")
+            .path
+        guard FileManager.default.fileExists(atPath: appexPath) else { return }
+
+        let lsregister = Process()
+        lsregister.executableURL = URL(
+            fileURLWithPath: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+        )
+        lsregister.arguments = ["-f", "-R", appPath]
+        try? lsregister.run()
+        lsregister.waitUntilExit()
+
+        let add = Process()
+        add.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
+        add.arguments = ["-a", appexPath]
+        try? add.run()
+        add.waitUntilExit()
+
+        let enable = Process()
+        enable.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
+        enable.arguments = ["-e", "use", "-i", AppConfig.shareExtensionBundleIdentifier]
+        try? enable.run()
     }
 
     private func openPDFs(_ urls: [URL]) {

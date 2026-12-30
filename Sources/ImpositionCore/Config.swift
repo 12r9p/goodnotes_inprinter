@@ -5,6 +5,8 @@ import CoreGraphics
 public enum AppConfig {
     public static let appName = "GoodNotes Inprinter"
     public static let bundleIdentifier = "com.12r9p.goodnotes-inprinter"
+    public static let shareExtensionBundleIdentifier = "com.12r9p.goodnotes-inprinter.share-extension"
+    public static let urlScheme = "goodnotes-inprinter"
     public static let githubOwner = "12r9p"
     public static let githubRepo = "goodnotes_inprinter"
     public static let releaseAssetName = "GoodNotesInprinter.app.zip"

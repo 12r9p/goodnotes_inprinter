@@ -9,6 +9,7 @@ let package = Package(
     ],
     products: [
         .executable(name: "GoodNotesInprinter", targets: ["GoodNotesInprinter"]),
+        .executable(name: "GoodNotesInprinterShare", targets: ["GoodNotesInprinterShare"]),
         .library(name: "ImpositionCore", targets: ["ImpositionCore"])
     ],
     targets: [
@@ -20,6 +21,17 @@ let package = Package(
             name: "GoodNotesInprinter",
             dependencies: ["ImpositionCore"],
             path: "Sources/GoodNotesInprinter"
+        ),
+        .executableTarget(
+            name: "GoodNotesInprinterShare",
+            dependencies: ["ImpositionCore"],
+            path: "Sources/GoodNotesInprinterShare",
+            swiftSettings: [
+                .unsafeFlags(["-parse-as-library", "-application-extension"])
+            ],
+            linkerSettings: [
+                .unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain", "-Xlinker", "-application_extension"])
+            ]
         ),
         .testTarget(
             name: "ImpositionCoreTests",
