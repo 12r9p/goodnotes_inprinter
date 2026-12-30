@@ -157,9 +157,9 @@ final class ImpositionContentView: NSView {
         shareButton.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
         shareButton.imagePosition = .imageLeading
 
-        saveButton = NSButton(title: "同じフォルダに保存", target: self, action: #selector(saveAction))
+        saveButton = NSButton(title: "ダウンロードに保存", target: self, action: #selector(saveAction))
         saveButton.bezelStyle = .rounded
-        saveButton.image = NSImage(systemSymbolName: "folder.badge.plus", accessibilityDescription: nil)
+        saveButton.image = NSImage(systemSymbolName: "arrow.down.doc", accessibilityDescription: nil)
         saveButton.imagePosition = .imageLeading
         saveButton.keyEquivalent = "\r" // Return
         saveButton.contentTintColor = nil
@@ -250,7 +250,8 @@ final class ImpositionContentView: NSView {
 
         let inputURL = metadata.url
         let layout = selectedLayout
-        let outputDir = inputURL.deletingLastPathComponent()
+        let outputDir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
         let outputURL = PDFImposer.uniqueOutputURL(for: inputURL, layout: layout, in: outputDir)
 
         DispatchQueue.global(qos: .userInitiated).async {
